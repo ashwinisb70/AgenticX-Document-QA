@@ -101,6 +101,25 @@ Run embedding tests without downloading a model:
 python -m pytest tests/test_embeddings.py -q
 ```
 
+## Persistent vector storage
+
+ChromaDB is an open-source vector database that stores document embeddings for semantic
+search. In RAG applications, the vector database makes previously embedded document chunks
+available for efficient similarity lookup.
+
+`src/vector_store.py` provides `PersistentVectorStore`, which:
+
+- creates or loads a named collection in a local persistent directory;
+- embeds document chunks with the existing Sentence Transformers module;
+- stores chunk text, embeddings, and citation/source metadata;
+- generates stable chunk IDs and supports duplicate checking or upsert;
+- retrieves and deletes records by ID or deletes a source document.
+
+Nested metadata is flattened or serialized into Chroma-compatible scalar values. Source,
+page number, chunk index, and document metadata remain available for later citations.
+Persistent data can be reopened by constructing the store with the same directory and
+collection name.
+
 ## Repository layout
 
 ```text
