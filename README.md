@@ -4,9 +4,9 @@ AgenticX-Document-QA is a Retrieval-Augmented Generation (RAG) application for a
 
 ## Project status
 
-**Day 2: dependency compatibility and PDF processing**
+**Day 3: PDF processing and text chunking**
 
-The project scaffold and PDF-processing module are implemented. Embeddings, vector storage, retrieval, answer generation, and the Streamlit interface will be added in subsequent development days.
+The project scaffold, PDF-processing module, text cleaning, and text chunking module are implemented. Embeddings, vector storage, retrieval, answer generation, and the Streamlit interface will be added in subsequent development days.
 
 ## Planned features
 
@@ -49,6 +49,28 @@ Run the Day 2 tests with:
 .\.venv\Scripts\Activate.ps1
 python -m pip install "pypdf>=5,<7" "pytest>=8,<9"
 python -m pytest tests/test_pdf_processor.py -q
+```
+
+## Text preprocessing and chunking (Day 3)
+
+`src/text_splitter.py` cleans extracted PDF text and splits each page into configurable chunks. Cleaning normalizes line endings and repeated whitespace while preserving words, punctuation, paragraphs, and meaningful page content.
+
+`split_pages_into_chunks(pages, chunk_size=1000, overlap=150)` returns chunk dictionaries containing:
+
+- `text`: cleaned, chunked text
+- `source`: document filename
+- `source_path`: document path
+- `page_number`: original 1-based PDF page number
+- `document_metadata`: a copied PDF metadata dictionary
+- `chunk_index`: chunk position within the page
+
+Metadata dictionaries are copied so chunk consumers cannot mutate the source page or one another. Chunk overlap must be smaller than chunk size.
+
+Run all tests with:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+python -m pytest -q
 ```
 
 ## Repository layout
