@@ -120,6 +120,39 @@ page number, chunk index, and document metadata remain available for later citat
 Persistent data can be reopened by constructing the store with the same directory and
 collection name.
 
+## LLM answer generation
+
+`src/llm_handler.py` generates answers from retrieved document chunks using a configurable
+Ollama, OpenAI, or Anthropic provider. Provider calls use Python's standard-library HTTP
+client; no hosted-provider SDK is required. `python-dotenv` loads local `.env` configuration.
+
+Supported environment variables include:
+
+- `LLM_PROVIDER`: `ollama` (default), `openai`, or `anthropic`
+- `LLM_MODEL`: provider model name
+- `OPENAI_API_KEY`: required for OpenAI
+- `ANTHROPIC_API_KEY`: required for Anthropic
+- `OLLAMA_BASE_URL`: local Ollama URL
+- `LLM_TIMEOUT_SECONDS`: optional request timeout
+
+Copy `.env.example` to `.env` and set values locally. `.env` is Git-ignored. Never commit real
+keys. Ollama can run locally without an API key; OpenAI and Anthropic require provider
+credentials and usage may incur provider charges.
+
+The handler validates the question and retrieved context, adds source/page labels, and sends
+a system prompt that permits answers only from supplied context. Missing information should
+produce: "The answer is not available in the documents." The returned structure contains the
+answer, provider/model details, question, and source metadata.
+
+Example:
+
+```python
+from src.llm_handler import LLMHandler
+
+handler = LLMHandler()
+result = handler.generate_answer(question, retrieved_chunks)
+```
+
 ## Semantic retrieval
 
 Semantic search compares the meaning of a user question with the meaning of stored document
