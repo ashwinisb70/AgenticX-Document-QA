@@ -73,6 +73,34 @@ Run all tests with:
 python -m pytest -q
 ```
 
+## Text embeddings
+
+A text embedding converts text into a numerical vector that captures semantic meaning. The embedding module uses the open-source `sentence-transformers/all-MiniLM-L6-v2` model, which produces 384-dimensional vectors suitable for local semantic search.
+
+`src/embeddings.py` provides:
+
+- `load_embedding_model()`, with one cached model instance per model name
+- `embed_text()` for a single text
+- `embed_texts()` for batch processing
+- `embed_chunks()` to copy document chunks and attach an `embedding` field
+
+Example:
+
+```python
+from src.embeddings import embed_chunks, embed_text
+
+query_vector = embed_text("What does the document say?")
+chunk_vectors = embed_chunks(chunks)
+```
+
+The first model use downloads model data from Hugging Face unless it is already cached. Chunk dictionaries remain unchanged because `embed_chunks()` returns copies with embeddings attached. Embeddings will later be stored in ChromaDB and compared with question embeddings during semantic retrieval.
+
+Run embedding tests without downloading a model:
+
+```powershell
+python -m pytest tests/test_embeddings.py -q
+```
+
 ## Repository layout
 
 ```text
