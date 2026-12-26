@@ -4,9 +4,9 @@ AgenticX-Document-QA is a Retrieval-Augmented Generation (RAG) application for a
 
 ## Project status
 
-**Day 1: project setup**
+**Day 2: dependency compatibility and PDF processing**
 
-This repository currently contains the initial project scaffold and configuration. PDF processing, embeddings, vector storage, retrieval, answer generation, and the Streamlit interface will be added in subsequent development days.
+The project scaffold and PDF-processing module are implemented. Embeddings, vector storage, retrieval, answer generation, and the Streamlit interface will be added in subsequent development days.
 
 ## Planned features
 
@@ -30,6 +30,26 @@ This repository currently contains the initial project scaffold and configuratio
 - Streamlit
 - OpenAI, Anthropic, or Ollama (configurable)
 - pytest
+
+## PDF processing (Day 2)
+
+The `src/pdf_processor.py` module validates `.pdf` files and extracts text page by page with PyPDF. Each returned page dictionary contains:
+
+- `text`: cleaned text from that page
+- `page_number`: a 1-based page number
+- `source`: document filename
+- `source_path`: path used for processing
+- `document_metadata`: normalized PDF metadata
+
+Invalid file types and missing/non-PDF files raise `InvalidPDFError`. Unreadable or damaged PDFs raise `CorruptedPDFError`. PDFs with no pages or no extractable text raise `EmptyPDFError`.
+
+Run the Day 2 tests with:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+python -m pip install "pypdf>=5,<7" "pytest>=8,<9"
+python -m pytest tests/test_pdf_processor.py -q
+```
 
 ## Repository layout
 
