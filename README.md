@@ -120,6 +120,37 @@ page number, chunk index, and document metadata remain available for later citat
 Persistent data can be reopened by constructing the store with the same directory and
 collection name.
 
+## Semantic retrieval
+
+Semantic search compares the meaning of a user question with the meaning of stored document
+chunks. `src/retriever.py` converts the question to a vector with the same
+`all-MiniLM-L6-v2` embedding model used for document chunks, then sends that vector to
+ChromaDB. ChromaDB returns the nearest chunk vectors according to the collection's configured
+distance metric.
+
+`top_k` controls the maximum number of chunks returned. Retrieval results preserve:
+
+- chunk text;
+- chunk ID;
+- source document;
+- page number;
+- chunk index;
+- flattened stored metadata;
+- ChromaDB distance and its metric.
+
+Distances are not relabeled as similarities. ChromaDB collections created by this project
+use L2 distance by default, for which lower values are closer; a cosine similarity of
+`1 - distance` is exposed only when the collection metric is explicitly cosine.
+
+Example:
+
+```python
+from src.retriever import SemanticRetriever
+
+retriever = SemanticRetriever(vector_store, top_k=4)
+results = retriever.retrieve("What does the document say about retrieval?")
+```
+
 ## Repository layout
 
 ```text
