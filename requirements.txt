@@ -1,0 +1,18 @@
+# Application
+streamlit>=1.40,<2
+python-dotenv>=1.0,<2
+
+# PDF and RAG components
+pypdf>=5,<7
+sentence-transformers>=3,<6
+chromadb>=0.5,<2
+
+# LangChain and configurable providers
+langchain>=0.3,<2
+langchain-community>=0.3,<1
+langchain-openai>=0.2,<2
+langchain-anthropic>=0.3,<1
+langchain-ollama>=0.2,<1
+
+# Testing
+pytest>=8,<9
