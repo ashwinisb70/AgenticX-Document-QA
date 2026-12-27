@@ -115,15 +115,36 @@ class PersistentVectorStore:
         persist_directory: str | Path,
         collection_name: str = "document_chunks",
         embedding_model: Any | None = None,
+        distance_metric: str | None = None,
     ) -> None:
         if not isinstance(collection_name, str) or not collection_name.strip():
             raise VectorStoreInputError("collection_name must be a non-empty string")
 
+        if distance_metric is not None:
+            if not isinstance(distance_metric, str):
+                raise VectorStoreInputError("distance_metric must be a string")
+            normalized_metric = distance_metric.strip().lower()
+            aliases = {
+                "inner product": "ip",
+                "inner_product": "ip",
+                "dot": "ip",
+            }
+            normalized_metric = aliases.get(normalized_metric, normalized_metric)
+            if normalized_metric not in {"l2", "cosine", "ip"}:
+                raise VectorStoreInputError(
+                    "distance_metric must be one of: l2, cosine, ip"
+                )
+        else:
+            normalized_metric = None
+
         self.persist_directory = Path(persist_directory)
         self.persist_directory.mkdir(parents=True, exist_ok=True)
         self.client = chromadb.PersistentClient(path=str(self.persist_directory))
+        collection_kwargs: dict[str, Any] = {"name": collection_name.strip()}
+        if normalized_metric is not None:
+            collection_kwargs["metadata"] = {"hnsw:space": normalized_metric}
         self.collection: Collection = self.client.get_or_create_collection(
-            name=collection_name.strip()
+            **collection_kwargs
         )
         self.embedding_model = embedding_model
 
@@ -151,10 +172,18 @@ class PersistentVectorStore:
                 f"Chunk IDs already exist: {', '.join(duplicates)}"
             )
 
-        embedded_chunks = embed_chunks(
-            chunks,
-            model=self.embedding_model,
-        )
+        if all(
+            isinstance(chunk, dict)
+            and isinstance(chunk.get("embedding"), list)
+            and chunk["embedding"]
+            for chunk in chunks
+        ):
+            embedded_chunks = chunks
+        else:
+            embedded_chunks = embed_chunks(
+                chunks,
+                model=self.embedding_model,
+            )
         documents = [chunk["text"] for chunk in embedded_chunks]
         embeddings = [chunk["embedding"] for chunk in embedded_chunks]
         metadatas = [prepare_chunk_metadata(chunk) for chunk in embedded_chunks]

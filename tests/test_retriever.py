@@ -96,6 +96,24 @@ def test_cosine_distance_is_not_labeled_as_raw_similarity() -> None:
     assert result["distance_metric"] == "cosine"
 
 
+def test_inner_product_distance_is_not_labeled_as_cosine_similarity() -> None:
+    retriever = SemanticRetriever(
+        FakeVectorStore(
+            FakeCollection(
+                response=sample_response(),
+                metadata={"hnsw:space": "ip"},
+            )
+        )
+    )
+
+    result = retriever.retrieve("retrieval")[0]
+
+    assert result["distance"] == 0.1
+    assert result["distance_metric"] == "ip"
+    assert result["similarity"] is None
+    assert result["inner_product_similarity"] == pytest.approx(0.9)
+
+
 def test_empty_collection_returns_empty_list() -> None:
     retriever = SemanticRetriever(FakeVectorStore(FakeCollection(count=0)))
 

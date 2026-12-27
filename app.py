@@ -1,6 +1,11 @@
+import hashlib
 import html
+import os
+import math
 
 import streamlit as st
+
+from src.rag_pipeline import RAGPipeline, RAGPipelineError
 
 
 st.set_page_config(
@@ -317,6 +322,16 @@ div[data-testid="stFileUploader"] label {
   padding: 1.15rem;
 }
 
+.st-key-answer-box,
+[data-testid="stElementContainer"]:has(.st-key-answer-box) {
+  min-height: 190px;
+  background: rgba(21, 30, 53, 0.88);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 16px 38px rgba(3, 7, 18, 0.18);
+  padding: 1.15rem;
+}
+
 .answer-empty,
 .citations-empty {
   display: grid;
@@ -409,6 +424,14 @@ def format_size(size_bytes: int) -> str:
 def init_state() -> None:
     defaults = {
         "document": None,
+        "documents": [],
+        "ingested_signatures": set(),
+        "ingestion_status": {},
+        "pipeline": None,
+        "pipeline_error": None,
+        "answer": None,
+        "citations": [],
+        "answer_error": None,
         "uploader_version": 0,
         "question": "",
         "submitted_question": None,
@@ -419,7 +442,49 @@ def init_state() -> None:
 
 
 def clear_document() -> None:
+    documents = st.session_state.documents
+    pipeline = st.session_state.pipeline
+    if pipeline is not None:
+        for document in documents:
+            try:
+                pipeline.vector_store.delete_document(document["name"])
+            except Exception as exc:
+                st.session_state.ingestion_status = {
+                    "error": f"Could not remove {document['name']}: {exc}"
+                }
+    st.session_state.documents = []
     st.session_state.document = None
+    st.session_state.ingested_signatures = set()
+    st.session_state.answer = None
+    st.session_state.citations = []
+    st.session_state.answer_error = None
+    st.session_state.submitted_question = None
+    st.session_state.uploader_version += 1
+    st.rerun()
+
+
+def clear_one_document(document_name: str) -> None:
+    pipeline = st.session_state.pipeline
+    if pipeline is not None:
+        try:
+            pipeline.vector_store.delete_document(document_name)
+        except Exception as exc:
+            st.session_state.ingestion_status = {
+                "error": f"Could not remove {document_name}: {exc}"
+            }
+    st.session_state.documents = [
+        document
+        for document in st.session_state.documents
+        if document["name"] != document_name
+    ]
+    st.session_state.ingested_signatures = {
+        signature
+        for signature in st.session_state.ingested_signatures
+        if not signature.startswith(f"{document_name}\0")
+    }
+    st.session_state.answer = None
+    st.session_state.citations = []
+    st.session_state.answer_error = None
     st.session_state.submitted_question = None
     st.session_state.uploader_version += 1
     st.rerun()
@@ -427,6 +492,33 @@ def clear_document() -> None:
 
 def set_suggested_question(suggestion: str) -> None:
     st.session_state.question = suggestion
+    st.session_state.question_input = suggestion
+
+
+@st.cache_resource
+def get_pipeline() -> RAGPipeline:
+    threshold = os.getenv("RAG_RELEVANCE_DISTANCE_THRESHOLD")
+    metric = os.getenv("RAG_RELEVANCE_METRIC")
+    threshold_value = None
+    if threshold:
+        try:
+            threshold_value = float(threshold)
+            if not math.isfinite(threshold_value):
+                raise ValueError
+        except ValueError as exc:
+            raise RAGPipelineError(
+                "RAG_RELEVANCE_DISTANCE_THRESHOLD must be a finite number."
+            ) from exc
+    return RAGPipeline(
+        persist_directory=os.getenv("RAG_PERSIST_DIRECTORY", "chroma_db"),
+        relevance_distance_threshold=threshold_value,
+        relevance_metric=metric,
+    )
+
+
+def document_signature(document: object) -> str:
+    data = document.getvalue()
+    return f"{document.name}\0{document.size}\0{hashlib.sha256(data).hexdigest()}"
 
 
 def render_header() -> None:
@@ -455,78 +547,128 @@ init_state()
 st.markdown(CSS, unsafe_allow_html=True)
 render_header()
 
+if st.session_state.pipeline is None:
+    try:
+        st.session_state.pipeline = get_pipeline()
+    except Exception as exc:
+        st.session_state.pipeline_error = str(exc)
+
 
 with st.sidebar:
     st.markdown('<div class="sidebar-title">Document Library</div>', unsafe_allow_html=True)
     st.markdown('<div class="upload-panel">', unsafe_allow_html=True)
-    uploaded = st.file_uploader(
-        "Upload a PDF",
+    uploaded_files = st.file_uploader(
+        "Upload PDF documents",
         type=["pdf"],
-        accept_multiple_files=False,
+        accept_multiple_files=True,
         key=f"pdf_uploader_{st.session_state.uploader_version}",
     )
     st.markdown("</div>", unsafe_allow_html=True)
 
-    if uploaded is not None:
-        if not uploaded.name.lower().endswith(".pdf"):
-            st.error("Only PDF documents are supported.")
-        elif uploaded.size > 25 * 1024 * 1024:
-            st.error("The PDF must be smaller than 25 MB.")
-        else:
-            current = st.session_state.document
-            if current is None or current["name"] != uploaded.name or current["size"] != uploaded.size:
-                st.session_state.document = {
-                    "name": uploaded.name,
-                    "size": uploaded.size,
-                    "file": uploaded,
+    if uploaded_files:
+        new_documents = []
+        for uploaded in uploaded_files:
+            if not uploaded.name.lower().endswith(".pdf"):
+                st.session_state.ingestion_status = {
+                    "error": f"{uploaded.name}: only PDF documents are supported."
                 }
+                continue
+            if uploaded.size > 25 * 1024 * 1024:
+                st.session_state.ingestion_status = {
+                    "error": f"{uploaded.name}: the PDF must be smaller than 25 MB."
+                }
+                continue
+            signature = document_signature(uploaded)
+            if signature not in st.session_state.ingested_signatures:
+                new_documents.append(uploaded)
 
-    document = st.session_state.document
-    if document is not None:
-        safe_document_name = html.escape(document["name"])
-        st.markdown(
-            f"""
-            <div class="document-card">
-              <div class="document-row">
-                <div class="document-icon">PDF</div>
-                <div style="min-width:0">
-                  <div class="document-name" title="{safe_document_name}">{safe_document_name}</div>
-                  <div class="document-meta">{format_size(document['size'])} · Uploaded</div>
+        for uploaded in uploaded_files:
+            if uploaded.name.lower().endswith(".pdf") and uploaded.size <= 25 * 1024 * 1024:
+                existing = next(
+                    (item for item in st.session_state.documents if item["name"] == uploaded.name),
+                    None,
+                )
+                if existing is None:
+                    st.session_state.documents.append({
+                        "name": uploaded.name,
+                        "size": uploaded.size,
+                        "file": uploaded,
+                    })
+
+        if new_documents:
+            if st.session_state.pipeline is None:
+                st.error(
+                    st.session_state.pipeline_error
+                    or "The RAG pipeline could not be initialized."
+                )
+            else:
+                with st.spinner("Ingesting PDFs into the document store..."):
+                    try:
+                        result = st.session_state.pipeline.ingest_pdfs(new_documents)
+                        successful = set(result["documents_ingested"])
+                        for uploaded in new_documents:
+                            if uploaded.name in successful:
+                                st.session_state.ingested_signatures.add(
+                                    document_signature(uploaded)
+                                )
+                        st.session_state.ingestion_status = {
+                            "success": (
+                                f"Ingested {len(successful)} document(s) and "
+                                f"{result['chunks']} chunk(s)."
+                            ),
+                            "errors": result["errors"],
+                        }
+                    except Exception as exc:
+                        st.session_state.ingestion_status = {
+                            "error": f"Document ingestion failed: {exc}"
+                        }
+
+    documents = st.session_state.documents
+    if documents:
+        for document in documents:
+            safe_document_name = html.escape(document["name"])
+            st.markdown(
+                f"""
+                <div class="document-card">
+                  <div class="document-row">
+                    <div class="document-icon">PDF</div>
+                    <div style="min-width:0">
+                      <div class="document-name" title="{safe_document_name}">{safe_document_name}</div>
+                      <div class="document-meta">{format_size(document['size'])} · Ingested</div>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-        st.button("Clear document", on_click=clear_document, use_container_width=True)
+                """,
+                unsafe_allow_html=True,
+            )
+            st.button(
+                f"Clear {document['name']}",
+                key=f"clear_{document['name']}",
+                on_click=clear_one_document,
+                args=(document["name"],),
+                use_container_width=True,
+            )
+        st.button("Clear all documents", on_click=clear_document, use_container_width=True)
     else:
         st.caption("No document selected.")
 
-    st.markdown(
-        """
-        <div class="project-card">
-          <div class="project-card-title">About this workspace</div>
-          <p>AgenticX helps teams explore document content and prepare cited answers. Backend processing will be connected separately.</p>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
+    if st.session_state.ingestion_status:
+        status = st.session_state.ingestion_status
+        if status.get("success"):
+            st.success(status["success"])
+        if status.get("error"):
+            st.error(status["error"])
+        for error in status.get("errors", []):
+            st.error(f"{error['source']}: {error['error']}")
 
 st.markdown('<div id="workspace"></div>', unsafe_allow_html=True)
 st.markdown('<div class="workspace-kicker">AI document workspace</div>', unsafe_allow_html=True)
 st.markdown('<h1 class="workspace-title">Chat with your documents.</h1>', unsafe_allow_html=True)
-st.markdown(
-    '<div class="workspace-description">Ask focused questions about an uploaded PDF and prepare for cited, source-grounded responses. Document processing and AI answering are not connected yet.</div>',
-    unsafe_allow_html=True,
-)
 
-st.markdown('<div class="question-card">', unsafe_allow_html=True)
-question = st.text_area(
-    "Your question",
-    key="question",
-    placeholder="Ask a question about the document...",
-    height=112,
+submitted_question = st.chat_input(
+    "Ask a question about the document...",
+    key="question_input",
+    disabled=not st.session_state.documents,
 )
 st.markdown('<div class="suggestion-label">Suggested questions</div>', unsafe_allow_html=True)
 
@@ -546,59 +688,53 @@ for index, (col, suggestion) in enumerate(zip(cols, suggestions)):
             args=(suggestion,),
         )
 
-ask_col, status_col = st.columns([1, 3])
-with ask_col:
-    ask_clicked = st.button("Ask Question", use_container_width=True, type="primary")
+status_col = st.columns([1])[0]
 with status_col:
-    if document is None:
-        st.caption("Upload a PDF to enable the question workflow.")
+    if not st.session_state.documents:
+        st.caption("Upload PDFs to enable the question workflow.")
     else:
-        st.caption(f"Ready with {document['name']}")
+        st.caption(f"Ready with {len(st.session_state.documents)} document(s)")
 
-st.markdown("</div>", unsafe_allow_html=True)
-
-if ask_clicked:
-    if document is None:
+if submitted_question:
+    question = submitted_question.strip()
+    if not question:
+        st.warning("Please enter a question.")
+    elif not st.session_state.documents:
         st.session_state.submitted_question = None
         st.warning("Please upload a PDF document first.")
-    elif not question.strip():
-        st.session_state.submitted_question = None
-        st.warning("Please enter a question.")
     else:
-        st.session_state.submitted_question = question.strip()
+        st.session_state.submitted_question = question
+        st.session_state.answer_error = None
+        if st.session_state.pipeline is None:
+            st.session_state.answer_error = (
+                st.session_state.pipeline_error
+                or "The RAG pipeline could not be initialized."
+            )
+        else:
+            with st.spinner("Retrieving documents and generating an answer..."):
+                try:
+                    result = st.session_state.pipeline.ask_question(question)
+                    st.session_state.answer = result["answer"]
+                    st.session_state.citations = result["citations"]
+                except Exception as exc:
+                    st.session_state.answer = None
+                    st.session_state.citations = []
+                    st.session_state.answer_error = f"Answer generation failed: {exc}"
 
 
-st.markdown('<div id="answer"></div>', unsafe_allow_html=True)
-st.markdown(
-    '<div class="section-heading"><h2>Answer</h2><span>AI response</span></div>',
-    unsafe_allow_html=True,
-)
-st.markdown('<div class="answer-card">', unsafe_allow_html=True)
-if st.session_state.submitted_question:
+if st.session_state.submitted_question and (
+    st.session_state.answer or st.session_state.answer_error
+):
+    st.markdown('<div id="answer"></div>', unsafe_allow_html=True)
     st.markdown(
-        """
-        <div class="answer-empty">
-          <div>
-            <strong>Ready for AI answering</strong>
-            <p>Your document and question are ready. AI-powered answering will be available after backend integration.</p>
-          </div>
-        </div>
-        """,
+        '<div class="section-heading"><h2>Answer</h2><span>AI response</span></div>',
         unsafe_allow_html=True,
     )
-else:
-    st.markdown(
-        """
-        <div class="answer-empty">
-          <div>
-            <strong>Your answer will appear here</strong>
-            <p>Ask a question to reserve a response. AI-generated answers will be displayed here once backend integration is available.</p>
-          </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-st.markdown("</div>", unsafe_allow_html=True)
+    with st.container(border=True, key="answer-box"):
+        if st.session_state.answer_error:
+            st.error(st.session_state.answer_error)
+        elif st.session_state.answer:
+            st.markdown(st.session_state.answer)
 
 
 st.markdown('<div id="sources-citations"></div>', unsafe_allow_html=True)
@@ -607,14 +743,24 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-st.markdown(
-    """
-    <div class="citations-empty">
-      <div>
-        <strong>No citations available yet</strong>
-        <p>Source citations will appear here once the RAG pipeline is connected.</p>
-      </div>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
+citations = st.session_state.citations
+if citations:
+    for citation in citations:
+        source = citation.get("source") or "Unknown source"
+        page_number = citation.get("page_number")
+        page_label = f"Page {page_number}" if page_number is not None else "Page unavailable"
+        with st.expander(f"{source} · {page_label}", expanded=False):
+            st.caption(page_label)
+            st.write(citation.get("text") or "")
+else:
+    st.markdown(
+        """
+        <div class="citations-empty">
+          <div>
+            <strong>No citations available yet</strong>
+            <p>Source passages will appear here after a grounded answer is generated.</p>
+          </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )

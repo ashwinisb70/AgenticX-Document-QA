@@ -48,7 +48,10 @@ class SemanticRetriever:
             if isinstance(metadata, dict):
                 metric = metadata.get("hnsw:space")
                 if isinstance(metric, str) and metric:
-                    return metric.lower()
+                    metric = metric.lower()
+                    if metric in {"inner product", "inner_product", "dot", "ip"}:
+                        return "ip"
+                    return metric
         except Exception:
             pass
         return "l2"
@@ -117,6 +120,11 @@ class SemanticRetriever:
             if metric == "cosine" and isinstance(distance, (int, float)):
                 cosine_similarity = 1.0 - float(distance)
 
+            inner_product_similarity = None
+            if metric == "ip" and isinstance(distance, (int, float)):
+                # Chroma's IP-space HNSW distance is 1 - inner product.
+                inner_product_similarity = 1.0 - float(distance)
+
             results.append(
                 {
                     "id": chunk_id,
@@ -128,6 +136,7 @@ class SemanticRetriever:
                     "distance": float(distance) if isinstance(distance, (int, float)) else None,
                     "distance_metric": metric,
                     "similarity": cosine_similarity,
+                    "inner_product_similarity": inner_product_similarity,
                 }
             )
 

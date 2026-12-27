@@ -184,6 +184,41 @@ retriever = SemanticRetriever(vector_store, top_k=4)
 results = retriever.retrieve("What does the document say about retrieval?")
 ```
 
+### RAG relevance policy
+
+`RAGPipeline` has an opt-in, explicit maximum-distance relevance policy. It is disabled by
+default; no universal threshold is assumed. Configure it from application code (or an
+application-specific environment/configuration layer) with values appropriate to the
+collection and embedding model:
+
+```python
+pipeline = RAGPipeline(
+    relevance_distance_threshold=0.3,
+    relevance_metric="cosine",  # or "l2" or "ip"
+)
+```
+
+For ChromaDB's `cosine`, `l2`, and `ip` metrics, the configured threshold is compared as
+`distance <= threshold` (lower distance means more similar). ChromaDB's inner-product
+(`ip`) distance is understood here as `1 - inner_product`; its 1-distance value is exposed
+for clarity without labeling it as cosine similarity. `relevance_metric` must match the
+retriever's `distance_metric`, and thresholds should be selected and validated for the
+chosen metric and embeddings; they are not transferable benchmarks. Missing or unsupported
+distances are not silently accepted.
+
+`PersistentVectorStore` can create a collection for a selected metric:
+
+```python
+store = PersistentVectorStore(
+    "chroma_db",
+    distance_metric="cosine",  # "l2", "cosine", or "ip"
+)
+```
+
+Existing collections keep their ChromaDB configuration. A requested metric can only be
+applied when creating or opening/configuring the collection consistently; mismatched
+existing collection settings should be resolved rather than silently rewritten.
+
 ## Repository layout
 
 ```text
