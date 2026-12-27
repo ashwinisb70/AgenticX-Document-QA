@@ -66,6 +66,34 @@ python -m pytest tests/test_pdf_processor.py -q
 
 Metadata dictionaries are copied so chunk consumers cannot mutate the source page or one another. Chunk overlap must be smaller than chunk size.
 
+Two chunking strategies are available:
+
+- `fixed` (default): the existing fixed-size sliding-window strategy.
+- `recursive`: paragraph-first recursive character splitting, then sentence boundaries,
+  line breaks/spaces, and characters as a final fallback.
+
+Select a strategy with `strategy="fixed"` or `strategy="recursive"`:
+
+```python
+from src.text_splitter import split_pages_into_chunks
+
+chunks = split_pages_into_chunks(
+    pages,
+    chunk_size=1000,
+    overlap=150,
+    strategy="recursive",
+)
+```
+
+`RAGPipeline` exposes the same choice through `chunk_strategy`, defaulting to `"fixed"`:
+
+```python
+pipeline = RAGPipeline(chunk_strategy="recursive")
+```
+
+Thresholds and chunking parameters should be selected for the document/evaluation use case;
+this project does not assume a universal optimal chunk size or overlap.
+
 Run all tests with:
 
 ```powershell

@@ -1,0 +1,3 @@
+strategy,chunking_seconds_mean,chunking_seconds_stddev,embedding_seconds_mean,embedding_seconds_stddev,mean_retrieval_seconds_mean,mean_retrieval_seconds_stddev,mean_precision_at_k_mean,mean_precision_at_k_stddev,mean_recall_at_k_mean,mean_recall_at_k_stddev,mrr_mean,mrr_stddev
+fixed,0.1051481666509062,0.019329708369128597,54.65163680001084,3.5655167261691605,0.02155974499764852,0.003617650444695848,0.05,0.0,0.15,0.0,0.09166666666666666,0.0
+recursive,0.12092929998956,0.021296383976204362,65.29091883332391,15.093343733199719,0.023410383331550596,0.0034260935717573444,0.08333333333333333,0.0,0.25,0.0,0.2,0.0

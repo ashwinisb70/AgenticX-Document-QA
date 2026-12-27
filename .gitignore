@@ -21,3 +21,6 @@ uploads/
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# Local benchmark corpus
+data/thinkpython2.pdf

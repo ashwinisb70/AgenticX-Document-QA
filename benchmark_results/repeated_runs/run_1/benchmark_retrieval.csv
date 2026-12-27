@@ -1,0 +1,287 @@
+strategy,run,question_id,question,rank,source,page_number,chunk_index,text,distance,distance_metric,relevant,retrieval_seconds
+fixed,run_1,TP-001,What is the single most important skill for a computer scientist?,1,thinkpython2.pdf,23,5,"single most important skill for a computer scientist isproblem solving. Problem solv-
+ing means the ability to formulate",0.5940322279930115,l2,False,0.03416089998790994
+fixed,run_1,TP-001,What is the single most important skill for a computer scientist?,2,thinkpython2.pdf,47,5,"most important skills you will acquire is debugging. Although it can be frus-
+trating, debugging is one of the most",0.6606650352478027,l2,False,0.03416089998790994
+fixed,run_1,TP-001,What is the single most important skill for a computer scientist?,3,thinkpython2.pdf,90,9,"and a central part of computer science.
+Some of the things that people do naturally, without difficulty or conscious thought,",0.7507107853889465,l2,False,0.03416089998790994
+fixed,run_1,TP-002,How does the book describe programming?,1,thinkpython2.pdf,23,0,"Chapter 1
+The way of the program
+The goal of this book is to teach you to think like a computer scientist. This way of think-",0.6067042350769043,l2,False,0.020494100055657327
+fixed,run_1,TP-002,How does the book describe programming?,2,thinkpython2.pdf,23,8,"That’s why this chapter is called,
+“The way of the program”.
+On one level, you will be learning to program, a useful skill by",0.6689144968986511,l2,False,0.020494100055657327
+fixed,run_1,TP-002,How does the book describe programming?,3,thinkpython2.pdf,6,13,"handy.
+I hope you enjoy working with this book, and that it helps you learn to program and think
+like a computer scientist, at",0.7331408262252808,l2,False,0.020494100055657327
+fixed,run_1,TP-003,What happens if a variable has an illegal name?,1,thinkpython2.pdf,32,3,"often used in names with multiple
+words, such asyour_nameorairspeed_of_unladen_swallow.
+If you give a variable an illegal name,",0.6708919405937195,l2,False,0.018541200028266758
+fixed,run_1,TP-003,What happens if a variable has an illegal name?,2,thinkpython2.pdf,219,3,"trying to use a variable that doesn’t exist in the current environment.
+Check if the name is spelled right, or at least",0.9457482695579529,l2,False,0.018541200028266758
+fixed,run_1,TP-003,What happens if a variable has an illegal name?,3,thinkpython2.pdf,31,7,"state of mind). Figure 2.1 shows the result
+of the previous example.
+2.2 Variable names
+Programmers generally choose names for",1.0751484632492065,l2,False,0.018541200028266758
+fixed,run_1,TP-004,What is a function in the context of programming?,1,thinkpython2.pdf,46,16,"a program into functions. There
+are several reasons:",0.523819088935852,l2,False,0.0198874999769032
+fixed,run_1,TP-004,What is a function in the context of programming?,2,thinkpython2.pdf,48,1,"a function to refer to the value passed as an argument.
+function call:A statement that runs a function. It consists of the",0.5337621569633484,l2,False,0.0198874999769032
+fixed,run_1,TP-004,What is a function in the context of programming?,3,thinkpython2.pdf,39,0,"Chapter 3
+Functions
+In the context of programming, afunctionis a named sequence of statements that performs
+a computation. When",0.5539830923080444,l2,True,0.0198874999769032
+fixed,run_1,TP-005,What distinguishes fruitful functions from void functions?,1,thinkpython2.pdf,14,7,". . . . . . . . . . . . . . . . . . . . . . . . . 23
+3.10 Fruitful functions and void functions . . . . . . . . . . . . . . .",0.56688392162323,l2,False,0.020213100011460483
+fixed,run_1,TP-005,What distinguishes fruitful functions from void functions?,2,thinkpython2.pdf,73,1,"But the functions we’ve written are all void: they have an effect, like printing a
+value or moving a turtle, but they don’t",0.6649739742279053,l2,False,0.020213100011460483
+fixed,run_1,TP-005,What distinguishes fruitful functions from void functions?,3,thinkpython2.pdf,48,6,"function:A function that returns a value.
+void function:A function that always returnsNone.
+None:A special value returned by",0.7684809565544128,l2,False,0.020213100011460483
+fixed,run_1,TP-006,What does Chapter 4's turtle case study introduce?,1,thinkpython2.pdf,9,15,"Theorem of Debugging and a typo in
+Chapter 4.
+• Alessandra helped clear up some Turtle confusion.
+• Wim Champagne found a",0.848042368888855,l2,False,0.02453540003625676
+fixed,run_1,TP-006,What does Chapter 4's turtle case study introduce?,2,thinkpython2.pdf,53,8,"the loop. This
+version also has the effect of leaving the turtle back in the starting position, facing in the
+starting",0.9322046041488647,l2,False,0.02453540003625676
+fixed,run_1,TP-006,What does Chapter 4's turtle case study introduce?,3,thinkpython2.pdf,52,7,"turn, andrt
+right turn. The argument forltandrtis an angle in degrees.
+Also, each Turtle is holding a pen, which is either down",0.968302845954895,l2,False,0.02453540003625676
+fixed,run_1,TP-007,What does the modulus operator do?,1,thinkpython2.pdf,61,2,"modulus.
+5.1 Floor division and modulus
+Thefloor divisionoperator,//, divides two numbers and rounds down to an integer. For",0.8350276947021484,l2,False,0.024298799980897456
+fixed,run_1,TP-007,What does the modulus operator do?,2,thinkpython2.pdf,61,8,"which divides two numbers and returns
+the remainder.
+>>> remainder = minutes % 60
+>>> remainder
+45
+The modulus operator is more",0.9118783473968506,l2,False,0.024298799980897456
+fixed,run_1,TP-007,What does the modulus operator do?,3,thinkpython2.pdf,25,10,"as in the fol-
+lowing examples:
+>>> 40 + 2
+42
+>>> 43 - 1
+42
+>>> 6 * 7
+42
+The operator/performs division:
+>>> 84 / 2
+42.0
+You",0.9928073287010193,l2,False,0.024298799980897456
+fixed,run_1,TP-008,What is a fruitful function in Chapter 6?,1,thinkpython2.pdf,84,0,62 Chapter 6. Fruitful functions,0.3197166919708252,l2,False,0.017366899992339313
+fixed,run_1,TP-008,What is a fruitful function in Chapter 6?,2,thinkpython2.pdf,76,0,"54 Chapter 6. Fruitful functions
+1. Start with a working program and make small incremental changes. At any point, if
+there is",0.6925622224807739,l2,False,0.017366899992339313
+fixed,run_1,TP-008,What is a fruitful function in Chapter 6?,3,thinkpython2.pdf,46,15,"fruitful functions in
+a few chapters.
+3.11 Why functions?
+It may not be clear why it is worth the trouble to divide a program",0.7685426473617554,l2,False,0.017366899992339313
+fixed,run_1,TP-009,What is iteration?,1,thinkpython2.pdf,85,0,"Chapter 7
+Iteration
+This chapter is about iteration, which is the ability to run a block of statements repeatedly.
+We saw a",0.575528085231781,l2,True,0.014231099979951978
+fixed,run_1,TP-009,What is iteration?,2,thinkpython2.pdf,90,0,"68 Chapter 7. Iteration
+To understand what an algorithm is, it might help to start with something that is not an
+algorithm.",0.741767168045044,l2,False,0.014231099979951978
+fixed,run_1,TP-009,What is iteration?,3,thinkpython2.pdf,86,12,"that iterate using recursion.
+Because iteration is so common, Python provides language features to make it easier. One
+is",0.7451530694961548,l2,False,0.014231099979951978
+fixed,run_1,TP-010,What kind of value is a string?,1,thinkpython2.pdf,17,7,"and strings . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 94
+10.10 Objects and values . . . . . . . . . .",0.7195487022399902,l2,False,0.01583389996085316
+fixed,run_1,TP-010,What kind of value is a string?,2,thinkpython2.pdf,96,2,"contains no characters and has length 0, but other than that, it is the same
+as any other string.
+Continuing this example, what",0.7513909339904785,l2,False,0.01583389996085316
+fixed,run_1,TP-010,What kind of value is a string?,3,thinkpython2.pdf,93,2,"a string, and you’ll learn about some of the methods strings provide.
+8.1 A string is a sequence
+A string is a sequence of",0.76131272315979,l2,False,0.01583389996085316
+fixed,run_1,TP-011,What computation pattern is called a search?,1,thinkpython2.pdf,242,1,"107, 205, 209
+search pattern, 75, 79, 85, 186
+search, binary, 101
+search, bisection, 101
+self (parameter name), 163
+semantic",0.6755268573760986,l2,False,0.019440900010522455
+fixed,run_1,TP-011,What computation pattern is called a search?,2,thinkpython2.pdf,123,16,"words are in alphabetical order, we can speed things up with a bisection search (also
+known as binary search), which is similar",0.7610644102096558,l2,False,0.019440900010522455
+fixed,run_1,TP-011,What computation pattern is called a search?,3,thinkpython2.pdf,23,12,"or
+finding the roots of a polynomial, but it can also be a symbolic computation, such as search-
+ing and replacing text in a",0.7690689563751221,l2,False,0.019440900010522455
+fixed,run_1,TP-012,What are the exercises in Chapter 9 trying to solve?,1,thinkpython2.pdf,107,0,"9.3. Search 85
+9.3 Search
+All of the exercises in the previous section have something in common; they can be solved
+with the",0.5311535596847534,l2,False,0.02044600003864616
+fixed,run_1,TP-012,What are the exercises in Chapter 9 trying to solve?,2,thinkpython2.pdf,53,11,"following sections have solutions to the exercises, so don’t look until you have finished
+(or at least tried).
+1. Write a",0.5650129318237305,l2,False,0.02044600003864616
+fixed,run_1,TP-012,What are the exercises in Chapter 9 trying to solve?,3,thinkpython2.pdf,105,3,"plan: reduction to a previously solved prob-
+lem.
+9.1 Reading word lists
+For the exercises in this chapter we need a list of",0.7708643078804016,l2,False,0.02044600003864616
+fixed,run_1,TP-013,How do lists differ from strings regarding mutation?,1,thinkpython2.pdf,111,6,"strings. The elements
+of a list don’t have to be the same type. The following list contains a string, a float, an
+integer, and",0.869162380695343,l2,False,0.019414099981077015
+fixed,run_1,TP-013,How do lists differ from strings regarding mutation?,2,thinkpython2.pdf,111,2,"sequence
+Like a string, alistis a sequence of values. In a string, the values are characters; in a list,
+they can be any type.",0.9401082396507263,l2,False,0.019414099981077015
+fixed,run_1,TP-013,How do lists differ from strings regarding mutation?,3,thinkpython2.pdf,16,11,"Strings are immutable . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 74
+8.6 Searching . . . . . . . . . . . . . .",0.954831063747406,l2,False,0.019414099981077015
+fixed,run_1,TP-014,What can be values in a dictionary?,1,thinkpython2.pdf,134,5,"values.
+key-value pair:The representation of the mapping from a key to a value.
+item:In a dictionary, another name for a",0.5816545486450195,l2,False,0.017554900026880205
+fixed,run_1,TP-014,What can be values in a dictionary?,2,thinkpython2.pdf,130,12,"any kind) and returns an integer. Dictionaries
+use these integers, called hash values, to store and look up key-value pairs.",0.7833136916160583,l2,False,0.017554900026880205
+fixed,run_1,TP-014,What can be values in a dictionary?,3,thinkpython2.pdf,134,7,"object that appears in a dictionary as the second part of a key-value pair. This is
+more specific than our previous use of the",0.7865982055664062,l2,False,0.017554900026880205
+fixed,run_1,TP-015,What is the purpose of Chapter 13's case study?,1,thinkpython2.pdf,8,2,"in Chapter 3.
+• Kevin Parks sent in valuable comments and suggestions as to how to improve the distribution
+of the book.
+•",0.98531174659729,l2,False,0.017255600017961115
+fixed,run_1,TP-015,What is the purpose of Chapter 13's case study?,2,thinkpython2.pdf,8,3,"the book.
+• David Pool sent in a typo in the glossary of Chapter 1, as well as kind words of encouragement.
+• Michael Schmitt",1.0302519798278809,l2,False,0.017255600017961115
+fixed,run_1,TP-015,What is the purpose of Chapter 13's case study?,3,thinkpython2.pdf,5,5,"and then
+somewhere around Chapter 5 the bottom would fall out. The students would get too much
+new material, too fast, and I",1.1761932373046875,l2,False,0.017255600017961115
+fixed,run_1,TP-016,What does Chapter 14 introduce?,1,thinkpython2.pdf,8,2,"in Chapter 3.
+• Kevin Parks sent in valuable comments and suggestions as to how to improve the distribution
+of the book.
+•",0.8784790635108948,l2,False,0.020398100023157895
+fixed,run_1,TP-016,What does Chapter 14 introduce?,2,thinkpython2.pdf,8,3,"the book.
+• David Pool sent in a typo in the glossary of Chapter 1, as well as kind words of encouragement.
+• Michael Schmitt",0.9453082084655762,l2,False,0.020398100023157895
+fixed,run_1,TP-016,What does Chapter 14 introduce?,3,thinkpython2.pdf,9,4,"translating the book into HTML.
+• Jason Armstrong saw the missing word in Chapter 2.
+• Louis Cordier noticed a spot in Chapter",1.0329631567001343,l2,False,0.020398100023157895
+fixed,run_1,TP-017,How does the book characterize object-oriented programming?,1,thinkpython2.pdf,191,14,"types and methods, that facilitate object-oriented programming.
+object-oriented programming:A style of programming in which",0.5603309273719788,l2,False,0.019030200026463717
+fixed,run_1,TP-017,How does the book characterize object-oriented programming?,2,thinkpython2.pdf,201,8,"chapters demonstrate a development plan we might call “object-oriented
+design”. We identified objects we",0.6253942251205444,l2,False,0.019030200026463717
+fixed,run_1,TP-017,How does the book characterize object-oriented programming?,3,thinkpython2.pdf,183,6,"programming language, which means that it provides fea-
+tures that support object-oriented programming, which has these",0.7495673894882202,l2,False,0.019030200026463717
+fixed,run_1,TP-018,What is the next step after creating new types?,1,thinkpython2.pdf,177,0,"Chapter 16
+Classes and functions
+Now that we know how to create new types, the next step is to write functions that take",0.6565732955932617,l2,False,0.01611229998525232
+fixed,run_1,TP-018,What is the next step after creating new types?,2,thinkpython2.pdf,169,11,"as objects.
+Creating a new type is more complicated than the other options, but it has advantages that
+will be apparent soon.
+A",0.6771703362464905,l2,False,0.01611229998525232
+fixed,run_1,TP-018,What is the next step after creating new types?,3,thinkpython2.pdf,183,2,"between programmer-defined types and the functions that operate on them. The next
+step is to transform those functions into",0.8308995962142944,l2,False,0.01611229998525232
+fixed,run_1,TP-019,What is inheritance?,1,thinkpython2.pdf,198,2,"Inheritance
+Inheritance is the ability to define a new class that is a modified version of an existing class.
+As an example,",0.4547312259674072,l2,False,0.014385299989953637
+fixed,run_1,TP-019,What is inheritance?,2,thinkpython2.pdf,193,1,"Inheritance is the ability to define a new class that is a modified version of an ex-
+isting class. In this chapter I",0.5496628880500793,l2,True,0.014385299989953637
+fixed,run_1,TP-019,What is inheritance?,3,thinkpython2.pdf,193,2,"this chapter I demonstrate inheritance using classes that represent playing
+cards, decks of cards, and poker hands.
+If you",0.7634696960449219,l2,False,0.014385299989953637
+fixed,run_1,TP-020,Why does Python provide features discussed in Chapter 19?,1,thinkpython2.pdf,183,0,"Chapter 17
+Classes and methods
+Although we are using some of Python’s object-oriented features, the programs from the
+last two",0.574249267578125,l2,False,0.014772400027140975
+fixed,run_1,TP-020,Why does Python provide features discussed in Chapter 19?,2,thinkpython2.pdf,6,12,"“The Goodies”, which introduces some additional
+Python features that are not strictly necessary, but sometimes handy.
+I hope",0.8159621953964233,l2,False,0.014772400027140975
+fixed,run_1,TP-020,Why does Python provide features discussed in Chapter 19?,3,thinkpython2.pdf,183,12,"to the
+mathematical concepts of a point and a rectangle.
+So far, we have not taken advantage of the features Python provides to",0.8591972589492798,l2,False,0.014772400027140975
+recursive,run_1,TP-001,What is the single most important skill for a computer scientist?,1,thinkpython2.pdf,23,5,est predictions. The single most important skill for a computer scientist isproblem solving. Problem solv-,0.6095583438873291,l2,True,0.025923300010617822
+recursive,run_1,TP-001,What is the single most important skill for a computer scientist?,2,thinkpython2.pdf,23,10,"skill by itself. On another level, you
+will use programming as a means to an end. As we go along, that end will become clearer.",0.853356122970581,l2,False,0.025923300010617822
+recursive,run_1,TP-001,What is the single most important skill for a computer scientist?,3,thinkpython2.pdf,23,18,"he network, etc. math:Perform basic mathematical operations like addition and multiplication.",0.8636584281921387,l2,False,0.025923300010617822
+recursive,run_1,TP-002,How does the book describe programming?,1,thinkpython2.pdf,23,0,"Chapter 1
+The way of the program
+The goal of this book is to teach you to think like a computer scientist.",0.5651230216026306,l2,False,0.01833489997079596
+recursive,run_1,TP-002,How does the book describe programming?,2,thinkpython2.pdf,23,9,"of the program”. On one level, you will be learning to program, a useful skill by itself.",0.7308022379875183,l2,False,0.01833489997079596
+recursive,run_1,TP-002,How does the book describe programming?,3,thinkpython2.pdf,5,0,"Preface
+The strange history of this book
+In January 1999 I was preparing to teach an introductory programming class in Java.",0.7747319340705872,l2,False,0.01833489997079596
+recursive,run_1,TP-003,What happens if a variable has an illegal name?,1,thinkpython2.pdf,31,9,revious example. 2.2 Variable names Programmers generally choose names for their variables that are meaningful—they docu-,0.8688437938690186,l2,False,0.01651519996812567
+recursive,run_1,TP-003,What happens if a variable has an illegal name?,2,thinkpython2.pdf,32,3,"variables names. The underscore character,_, can appear in a name.",0.9293687343597412,l2,False,0.01651519996812567
+recursive,run_1,TP-003,What happens if a variable has an illegal name?,3,thinkpython2.pdf,41,15,"names: letters, numbers and underscore are legal, but the first character can’t be a number.",1.048256754875183,l2,False,0.01651519996812567
+recursive,run_1,TP-004,What is a function in the context of programming?,1,thinkpython2.pdf,47,23,". function definition:A statement that creates a new function, specifying its name, param-
+eters, and the statements it contains",0.5231469869613647,l2,False,0.020432199991773814
+recursive,run_1,TP-004,What is a function in the context of programming?,2,thinkpython2.pdf,39,0,"Chapter 3
+Functions
+In the context of programming, afunctionis a named sequence of statements that performs
+a computation.",0.5662461519241333,l2,True,0.020432199991773814
+recursive,run_1,TP-004,What is a function in the context of programming?,3,thinkpython2.pdf,179,14,"pure functions. In fact,
+some programming languages only allow pure functions. There is some evidence that",0.7078959345817566,l2,False,0.020432199991773814
+recursive,run_1,TP-005,What distinguishes fruitful functions from void functions?,1,thinkpython2.pdf,14,7,". 23
+3.10 Fruitful functions and void functions . . . . . . . . . . . . . . . . . . . . . . 24
+3.11 Why functions? . . . . . . .",0.5938544273376465,l2,False,0.020601399999577552
+recursive,run_1,TP-005,What distinguishes fruitful functions from void functions?,2,thinkpython2.pdf,48,7,the expression. fruitful function:A function that returns a value. void function:A function that always returnsNone.,0.7449375987052917,l2,False,0.020601399999577552
+recursive,run_1,TP-005,What distinguishes fruitful functions from void functions?,3,thinkpython2.pdf,46,5,"d void functions Some of the functions we have used, such as the math functions, return results; for lack of",0.7534507513046265,l2,False,0.020601399999577552
+recursive,run_1,TP-006,What does Chapter 4's turtle case study introduce?,1,thinkpython2.pdf,9,21,"po in
+Chapter 4. • Alessandra helped clear up some Turtle confusion. • Wim Champagne found a brain-o in a dictionary example.",0.9167037606239319,l2,False,0.019018999999389052
+recursive,run_1,TP-006,What does Chapter 4's turtle case study introduce?,2,thinkpython2.pdf,26,0,4 Chapter 1.,0.9426351189613342,l2,False,0.019018999999389052
+recursive,run_1,TP-006,What does Chapter 4's turtle case study introduce?,3,thinkpython2.pdf,53,10,"he loop. This
+version also has the effect of leaving the turtle back in the starting position, facing in the
+starting direction.",0.9534914493560791,l2,False,0.019018999999389052
+recursive,run_1,TP-007,What does the modulus operator do?,1,thinkpython2.pdf,160,10,"t operator,%. When applied to integers,%is the modulus
+operator. But when the first operand is a string,%is the format operator.",0.7905615568161011,l2,False,0.02084350003860891
+recursive,run_1,TP-007,What does the modulus operator do?,2,thinkpython2.pdf,69,1,"to- ward negative infinity) to an integer. modulus operator:An operator, denoted with a percent sign (%), that works on integers",0.903043270111084,l2,False,0.02084350003860891
+recursive,run_1,TP-007,What does the modulus operator do?,3,thinkpython2.pdf,61,1,"t code depending on the state of the program. But first I want to introduce two new operators: floor division
+and modulus.",1.0079565048217773,l2,False,0.02084350003860891
+recursive,run_1,TP-008,What is a fruitful function in Chapter 6?,1,thinkpython2.pdf,84,0,62 Chapter 6. Fruitful functions,0.3197166919708252,l2,False,0.020303299999795854
+recursive,run_1,TP-008,What is a fruitful function in Chapter 6?,2,thinkpython2.pdf,76,0,"54 Chapter 6. Fruitful functions
+1. Start with a working program and make small incremental changes.",0.62081378698349,l2,False,0.020303299999795854
+recursive,run_1,TP-008,What is a fruitful function in Chapter 6?,3,thinkpython2.pdf,48,7,the expression. fruitful function:A function that returns a value. void function:A function that always returnsNone.,0.7001725435256958,l2,False,0.020303299999795854
+recursive,run_1,TP-009,What is iteration?,1,thinkpython2.pdf,85,0,"Chapter 7
+Iteration
+This chapter is about iteration, which is the ability to run a block of statements repeatedly.",0.5858752727508545,l2,True,0.018957399995997548
+recursive,run_1,TP-009,What is iteration?,2,thinkpython2.pdf,91,4,"e of a variable. iteration:Repeated execution of a set of statements using either a recursive function call
+or a loop.",0.6282918453216553,l2,False,0.018957399995997548
+recursive,run_1,TP-009,What is iteration?,3,thinkpython2.pdf,85,1,"s repeatedly. We saw a kind of iteration, using recursion, in Section 5.8. We saw another kind, using a
+forloop, in Section 4.2.",0.7329944372177124,l2,False,0.018957399995997548
+recursive,run_1,TP-010,What kind of value is a string?,1,thinkpython2.pdf,111,3,"uence of values. In a string, the values are characters; in a list,
+they can be any type.",0.5244951248168945,l2,False,0.01893629995174706
+recursive,run_1,TP-010,What kind of value is a string?,2,thinkpython2.pdf,93,1,"s, and booleans. A string is asequence, which means it is
+an ordered collection of other values.",0.7489427924156189,l2,False,0.01893629995174706
+recursive,run_1,TP-010,What kind of value is a string?,3,thinkpython2.pdf,93,3,"s the characters that make up a string, and you’ll learn about some of the methods strings provide.",0.7722209095954895,l2,False,0.01893629995174706
+recursive,run_1,TP-011,What computation pattern is called a search?,1,thinkpython2.pdf,97,5,"turns-1. This pattern of computation—traversing a sequence and returning when we find what we
+are looking for—is called asearch.",0.6048075556755066,l2,True,0.019948900036979467
+recursive,run_1,TP-011,What computation pattern is called a search?,2,thinkpython2.pdf,123,20,"ion search (also known as binary search), which is similar to what you do when you look a word up in the dictionary",0.6980715990066528,l2,False,0.019948900036979467
+recursive,run_1,TP-011,What computation pattern is called a search?,3,thinkpython2.pdf,242,1,"h, 107, 205, 209 search pattern, 75, 79, 85, 186 search, binary, 101 search, bisection, 101 self (parameter name), 163",0.7101867198944092,l2,False,0.019948900036979467
+recursive,run_1,TP-012,What are the exercises in Chapter 9 trying to solve?,1,thinkpython2.pdf,107,0,9.3. Search 85 9.3 Search All of the exercises in the previous section have something in common; they can be solved,0.5399960279464722,l2,False,0.01695680001284927
+recursive,run_1,TP-012,What are the exercises in Chapter 9 trying to solve?,2,thinkpython2.pdf,29,12,". 1.9 Exercises
+Exercise 1.1.It is a good idea to read this book in front of a computer so you can try out the
+examples as you g",0.5583323240280151,l2,False,0.01695680001284927
+recursive,run_1,TP-012,What are the exercises in Chapter 9 trying to solve?,3,thinkpython2.pdf,53,13,"point is. The following sections have solutions to the exercises, so don’t look until you have finished
+(or at least tried). 1.",0.6050496697425842,l2,False,0.01695680001284927
+recursive,run_1,TP-013,How do lists differ from strings regarding mutation?,1,thinkpython2.pdf,116,12,"s A string is a sequence of characters and a list is a sequence of values, but a list of characters is not the same as a string.",0.8028745055198669,l2,False,0.01976619998458773
+recursive,run_1,TP-013,How do lists differ from strings regarding mutation?,2,thinkpython2.pdf,111,2,"the same
+object. 10.1 A list is a sequence
+Like a string, alistis a sequence of values.",0.8754286170005798,l2,False,0.01976619998458773
+recursive,run_1,TP-013,How do lists differ from strings regarding mutation?,3,thinkpython2.pdf,111,3,"uence of values. In a string, the values are characters; in a list,
+they can be any type.",0.8916991353034973,l2,False,0.01976619998458773
+recursive,run_1,TP-014,What can be values in a dictionary?,1,thinkpython2.pdf,134,9,key-value pair. value:An object that appears in a dictionary as the second part of a key-value pair.,0.6070901155471802,l2,False,0.020731500000692904
+recursive,run_1,TP-014,What can be values in a dictionary?,2,thinkpython2.pdf,134,8,key-value pair. key:An object that appears in a dictionary as the first part of a key-value pair.,0.7497360706329346,l2,False,0.020731500000692904
+recursive,run_1,TP-014,What can be values in a dictionary?,3,thinkpython2.pdf,135,2,"the values are. Then you can use theinoperator as a fast way to
+check whether a string is in the dictionary.",0.7889113426208496,l2,False,0.020731500000692904
+recursive,run_1,TP-015,What is the purpose of Chapter 13's case study?,1,thinkpython2.pdf,166,0,144 Chapter 14.,0.9422886967658997,l2,False,0.02151709998724982
+recursive,run_1,TP-015,What is the purpose of Chapter 13's case study?,2,thinkpython2.pdf,160,0,138 Chapter 14.,1.0459855794906616,l2,False,0.02151709998724982
+recursive,run_1,TP-015,What is the purpose of Chapter 13's case study?,3,thinkpython2.pdf,8,3,"e"" in Chapter 3. • Kevin Parks sent in valuable comments and suggestions as to how to improve the distribution
+of the book.",1.0693986415863037,l2,False,0.02151709998724982
+recursive,run_1,TP-016,What does Chapter 14 introduce?,1,thinkpython2.pdf,166,0,144 Chapter 14.,0.4885094165802002,l2,False,0.019829400000162423
+recursive,run_1,TP-016,What does Chapter 14 introduce?,2,thinkpython2.pdf,160,0,138 Chapter 14.,0.5581574440002441,l2,False,0.019829400000162423
+recursive,run_1,TP-016,What does Chapter 14 introduce?,3,thinkpython2.pdf,26,0,4 Chapter 1.,0.7212932109832764,l2,False,0.019829400000162423
+recursive,run_1,TP-017,How does the book characterize object-oriented programming?,1,thinkpython2.pdf,191,18,ted programming. object-oriented programming:A style of programming in which data and the operations,0.572041392326355,l2,False,0.01606049999827519
+recursive,run_1,TP-017,How does the book characterize object-oriented programming?,2,thinkpython2.pdf,183,7,"it provides fea- tures that support object-oriented programming, which has these defining characteristics:",0.6443639397621155,l2,False,0.01606049999827519
+recursive,run_1,TP-017,How does the book characterize object-oriented programming?,3,thinkpython2.pdf,191,17,"h as programmer- defined types and methods, that facilitate object-oriented programming.",0.6889002323150635,l2,False,0.01606049999827519
+recursive,run_1,TP-018,What is the next step after creating new types?,1,thinkpython2.pdf,177,0,"Chapter 16 Classes and functions Now that we know how to create new types, the next step is to write functions that take",0.6565732955932617,l2,False,0.01877500000409782
+recursive,run_1,TP-018,What is the next step after creating new types?,2,thinkpython2.pdf,169,11,"ts as objects. Creating a new type is more complicated than the other options, but it has advantages that
+will be apparent soon.",0.8192782998085022,l2,False,0.01877500000409782
+recursive,run_1,TP-018,What is the next step after creating new types?,3,thinkpython2.pdf,169,1,"a. The next step is to learn “object-oriented programming”, which uses programmer-
+defined types to organize both code and data.",0.947367787361145,l2,False,0.01877500000409782
+recursive,run_1,TP-019,What is inheritance?,1,thinkpython2.pdf,202,17,"class inherits. child class:A new class created by inheriting from an existing class; also called a “sub-
+class”.",0.6929591298103333,l2,False,0.020363999996334314
+recursive,run_1,TP-019,What is inheritance?,2,thinkpython2.pdf,193,1,"isinheri-
+tance. Inheritance is the ability to define a new class that is a modified version of an ex-
+isting class.",0.7850894927978516,l2,True,0.020363999996334314
+recursive,run_1,TP-019,What is inheritance?,3,thinkpython2.pdf,20,7,". . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 170
+18 Inheritance 171
+18.1 Card objects . . . . . . . . . . . .",0.7988513112068176,l2,False,0.020363999996334314
+recursive,run_1,TP-020,Why does Python provide features discussed in Chapter 19?,1,thinkpython2.pdf,183,0,"Chapter 17 Classes and methods Although we are using some of Python’s object-oriented features, the programs from the",0.5822523236274719,l2,False,0.01755990000674501
+recursive,run_1,TP-020,Why does Python provide features discussed in Chapter 19?,2,thinkpython2.pdf,205,3,got left behind. Python provides a number of features that are not really necessary—you can write good code without them—,0.6571258902549744,l2,False,0.01755990000674501
+recursive,run_1,TP-020,Why does Python provide features discussed in Chapter 19?,3,thinkpython2.pdf,6,15,"some additional Python features that are not strictly necessary, but sometimes handy.",0.6620142459869385,l2,False,0.01755990000674501

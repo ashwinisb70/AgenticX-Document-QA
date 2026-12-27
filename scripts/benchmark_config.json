@@ -1,0 +1,11 @@
+{
+  "pdf_documents": ["data/thinkpython2.pdf"],
+  "questions_file": "benchmark_results/benchmark_questions.json",
+  "chunk_size": 128,
+  "overlap": 16,
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "top_k": 3,
+  "distance_metric": "l2",
+  "random_seed": 42,
+  "questions": []
+}

@@ -1,0 +1,162 @@
+[
+  {
+    "question_id": "TP-001",
+    "question": "What is the single most important skill for a computer scientist?",
+    "expected_answer": "Problem solving.",
+    "source_filename": "thinkpython2.pdf",
+    "page_numbers": [23],
+    "supporting_passage": "The single most important skill for a computer scientist"
+  },
+  {
+    "question_id": "TP-002",
+    "question": "How does the book describe programming?",
+    "expected_answer": "Programming is the process of breaking a large, complex task into smaller and smaller subtasks until they are simple enough to perform with basic instructions.",
+    "source_filename": "thinkpython2.pdf",
+    "page_numbers": [24],
+    "supporting_passage": "So you can think of programming as the process of breaking a large, complex task into smaller and smaller subtasks"
+  },
+  {
+    "question_id": "TP-003",
+    "question": "What happens if a variable has an illegal name?",
+    "expected_answer": "The interpreter reports a syntax error.",
+    "source_filename": "thinkpython2.pdf",
+    "page_numbers": [32],
+    "supporting_passage": "If you give a variable an illegal name, you get a syntax error"
+  },
+  {
+    "question_id": "TP-004",
+    "question": "What is a function in the context of programming?",
+    "expected_answer": "A function is a named sequence of statements that performs a computation.",
+    "source_filename": "thinkpython2.pdf",
+    "page_numbers": [39],
+    "supporting_passage": "In the context of programming, afunctionis a named sequence of statements"
+  },
+  {
+    "question_id": "TP-005",
+    "question": "What distinguishes fruitful functions from void functions?",
+    "expected_answer": "Fruitful functions return results, while void functions perform an action but do not return a value.",
+    "source_filename": "thinkpython2.pdf",
+    "page_numbers": [46],
+    "supporting_passage": "Other functions, likeprint_twice, perform an action but don’t return a value."
+  },
+  {
+    "question_id": "TP-006",
+    "question": "What does Chapter 4's turtle case study introduce?",
+    "expected_answer": "It introduces the turtle module and turtle graphics.",
+    "source_filename": "thinkpython2.pdf",
+    "page_numbers": [51],
+    "supporting_passage": "It introduces theturtlemodule, which allows you to create images using turtle graphics."
+  },
+  {
+    "question_id": "TP-007",
+    "question": "What does the modulus operator do?",
+    "expected_answer": "It divides two numbers and returns the remainder.",
+    "source_filename": "thinkpython2.pdf",
+    "page_numbers": [61],
+    "supporting_passage": "An alternative is to use themodulus operator,%, which divides two numbers and returns the remainder."
+  },
+  {
+    "question_id": "TP-008",
+    "question": "What is a fruitful function in Chapter 6?",
+    "expected_answer": "It is a function that produces a return value.",
+    "source_filename": "thinkpython2.pdf",
+    "page_numbers": [73],
+    "supporting_passage": "Many of the Python functions we have used, such as the math functions, produce return values."
+  },
+  {
+    "question_id": "TP-009",
+    "question": "What is iteration?",
+    "expected_answer": "It is the ability to run a block of statements repeatedly.",
+    "source_filename": "thinkpython2.pdf",
+    "page_numbers": [85],
+    "supporting_passage": "This chapter is about iteration, which is the ability to run a block of statements repeatedly."
+  },
+  {
+    "question_id": "TP-010",
+    "question": "What kind of value is a string?",
+    "expected_answer": "A string is a sequence of characters.",
+    "source_filename": "thinkpython2.pdf",
+    "page_numbers": [93],
+    "supporting_passage": "A string is a sequence of characters."
+  },
+  {
+    "question_id": "TP-011",
+    "question": "What computation pattern is called a search?",
+    "expected_answer": "Traversing a sequence and returning when the sought item is found.",
+    "source_filename": "thinkpython2.pdf",
+    "page_numbers": [97],
+    "supporting_passage": "This pattern of computation—traversing a sequence and returning when we find what we are looking for—is called asearch."
+  },
+  {
+    "question_id": "TP-012",
+    "question": "What are the exercises in Chapter 9 trying to solve?",
+    "expected_answer": "Word puzzles involving words with certain properties, including palindromes and words whose letters appear in alphabetical order.",
+    "source_filename": "thinkpython2.pdf",
+    "page_numbers": [105],
+    "supporting_passage": "This chapter presents the second case study"
+  },
+  {
+    "question_id": "TP-013",
+    "question": "How do lists differ from strings regarding mutation?",
+    "expected_answer": "Unlike strings, lists are mutable.",
+    "source_filename": "thinkpython2.pdf",
+    "page_numbers": [112],
+    "supporting_passage": "Unlike strings, lists are mutable."
+  },
+  {
+    "question_id": "TP-014",
+    "question": "What can be values in a dictionary?",
+    "expected_answer": "Lists can be dictionary values.",
+    "source_filename": "thinkpython2.pdf",
+    "page_numbers": [130],
+    "supporting_passage": "Lists can be values in a dictionary"
+  },
+  {
+    "question_id": "TP-015",
+    "question": "What is the purpose of Chapter 13's case study?",
+    "expected_answer": "It lets readers practice choosing data structures.",
+    "source_filename": "thinkpython2.pdf",
+    "page_numbers": [147],
+    "supporting_passage": "This chapter presents a case study with exercises that let you think about choosing data structures"
+  },
+  {
+    "question_id": "TP-016",
+    "question": "What does Chapter 14 introduce?",
+    "expected_answer": "Persistent programs and different kinds of permanent storage, such as files and databases.",
+    "source_filename": "thinkpython2.pdf",
+    "page_numbers": [159],
+    "supporting_passage": "This chapter introduces the idea of “persistent” programs"
+  },
+  {
+    "question_id": "TP-017",
+    "question": "How does the book characterize object-oriented programming?",
+    "expected_answer": "It characterizes object-oriented programming as a big topic.",
+    "source_filename": "thinkpython2.pdf",
+    "page_numbers": [169],
+    "supporting_passage": "Object-oriented programming is a big topic"
+  },
+  {
+    "question_id": "TP-018",
+    "question": "What is the next step after creating new types?",
+    "expected_answer": "Write functions that take programmer-defined objects as parameters and return them as results.",
+    "source_filename": "thinkpython2.pdf",
+    "page_numbers": [177],
+    "supporting_passage": "Now that we know how to create new types, the next step is to write functions that take programmer-defined objects as parameters and return them as results."
+  },
+  {
+    "question_id": "TP-019",
+    "question": "What is inheritance?",
+    "expected_answer": "It is the ability to define a new class that is a modified version of an existing class.",
+    "source_filename": "thinkpython2.pdf",
+    "page_numbers": [193],
+    "supporting_passage": "Inheritance is the ability to define a new class"
+  },
+  {
+    "question_id": "TP-020",
+    "question": "Why does Python provide features discussed in Chapter 19?",
+    "expected_answer": "They can allow code that is more concise, readable or efficient.",
+    "source_filename": "thinkpython2.pdf",
+    "page_numbers": [205],
+    "supporting_passage": "with them you can sometimes write code that’s more concise, readable or efficient"
+  }
+]

@@ -37,6 +37,7 @@ class RAGPipeline:
         top_k: int = 4,
         chunk_size: int = 1000,
         overlap: int = 150,
+        chunk_strategy: str = "fixed",
         relevance_distance_threshold: float | None = None,
         relevance_metric: str | None = None,
         embedding_model: Any | None = None,
@@ -47,6 +48,14 @@ class RAGPipeline:
         self.chunk_size = chunk_size
         self.overlap = overlap
         self.top_k = top_k
+        if not isinstance(chunk_strategy, str) or chunk_strategy.strip().lower() not in {
+            "fixed",
+            "recursive",
+        }:
+            raise RAGPipelineInputError(
+                "chunk_strategy must be 'fixed' or 'recursive'"
+            )
+        self.chunk_strategy = chunk_strategy.strip().lower()
         self.embedding_model = embedding_model
         if (
             relevance_distance_threshold is not None
@@ -201,6 +210,7 @@ class RAGPipeline:
                     pages,
                     chunk_size=self.chunk_size,
                     overlap=self.overlap,
+                    strategy=self.chunk_strategy,
                 )
                 all_chunks.extend(chunks)
                 ingested_documents.append(original_name)

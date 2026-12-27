@@ -1,0 +1,3 @@
+strategy,run,total_chunks,average_chunk_length,chunking_seconds,embedding_seconds,mean_retrieval_seconds,missing_results,duplicate_results,mean_precision_at_k,mean_recall_at_k,mrr
+fixed,run_1,4002,120.18740629685158,0.1260850999969989,55.41933920001611,0.019418635006877592,0,0,0.05,0.15,0.09166666666666666
+recursive,run_1,4582,108.10650371017023,0.10839579999446869,81.9797438000096,0.01956878999772016,0,0,0.08333333333333333,0.25,0.2

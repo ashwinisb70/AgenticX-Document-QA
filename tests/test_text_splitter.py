@@ -94,3 +94,107 @@ def test_invalid_chunking_configuration(
         split_pages_into_chunks(
             [{"text": "Some text"}], chunk_size=chunk_size, overlap=overlap
         )
+
+
+def test_recursive_short_text_preserves_metadata() -> None:
+    pages = [{
+        "text": "A short recursive chunk.",
+        "source": "guide.pdf",
+        "source_path": "/guide.pdf",
+        "page_number": 5,
+        "document_metadata": {"title": "Guide"},
+    }]
+
+    chunks = split_pages_into_chunks(pages, chunk_size=100, overlap=10, strategy="recursive")
+
+    assert chunks[0]["text"] == "A short recursive chunk."
+    assert chunks[0]["source"] == "guide.pdf"
+    assert chunks[0]["source_path"] == "/guide.pdf"
+    assert chunks[0]["page_number"] == 5
+    assert chunks[0]["document_metadata"] == {"title": "Guide"}
+
+
+def test_recursive_prefers_paragraph_boundaries() -> None:
+    text = "First paragraph.\n\nSecond paragraph.\n\nThird paragraph."
+
+    chunks = split_pages_into_chunks(
+        [{"text": text}],
+        chunk_size=18,
+        overlap=0,
+        strategy="recursive",
+    )
+
+    assert "First paragraph." in chunks[0]["text"]
+    assert "Second paragraph." in chunks[1]["text"]
+    assert "Third paragraph." in chunks[2]["text"]
+
+
+def test_recursive_prefers_sentence_boundaries_before_spaces() -> None:
+    text = "Alpha sentence. Beta sentence. Gamma sentence."
+
+    chunks = split_pages_into_chunks(
+        [{"text": text}],
+        chunk_size=30,
+        overlap=0,
+        strategy="recursive",
+    )
+
+    assert any("Alpha sentence." in chunk["text"] for chunk in chunks)
+    assert all(len(chunk["text"]) <= 30 for chunk in chunks)
+
+
+def test_recursive_long_text_overlap_and_no_empty_chunks() -> None:
+    text = " ".join(f"word{i}" for i in range(50))
+
+    chunks = split_pages_into_chunks(
+        [{"text": text}],
+        chunk_size=60,
+        overlap=10,
+        strategy="recursive",
+    )
+
+    assert len(chunks) > 1
+    assert all(chunk["text"] for chunk in chunks)
+    assert all(len(chunk["text"]) <= 60 for chunk in chunks)
+
+
+def test_recursive_empty_and_missing_metadata_are_safe() -> None:
+    assert split_pages_into_chunks(
+        [{"text": "  ", "page_number": 1}],
+        strategy="recursive",
+    ) == []
+
+    chunks = split_pages_into_chunks(
+        [{"text": "Text", "page_number": 1}],
+        strategy="recursive",
+    )
+    assert chunks[0]["document_metadata"] == {}
+
+
+def test_fixed_and_recursive_strategies_can_be_selected() -> None:
+    pages = [{"text": "One two three four.", "page_number": 1}]
+
+    fixed = split_pages_into_chunks(pages, chunk_size=10, overlap=2, strategy="fixed")
+    recursive = split_pages_into_chunks(
+        pages, chunk_size=10, overlap=2, strategy="recursive"
+    )
+
+    assert fixed
+    assert recursive
+
+
+@pytest.mark.parametrize("strategy", ["unknown", "", None, 1])
+def test_invalid_strategy(strategy) -> None:
+    with pytest.raises(ChunkingConfigError):
+        split_pages_into_chunks([{"text": "Text"}], strategy=strategy)
+
+
+def test_default_strategy_remains_fixed() -> None:
+    pages = [{"text": "A long fixed strategy document."}]
+
+    default_chunks = split_pages_into_chunks(pages, chunk_size=12, overlap=2)
+    explicit_fixed = split_pages_into_chunks(
+        pages, chunk_size=12, overlap=2, strategy="fixed"
+    )
+
+    assert default_chunks == explicit_fixed
