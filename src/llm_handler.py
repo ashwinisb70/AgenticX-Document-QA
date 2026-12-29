@@ -15,6 +15,19 @@ from dotenv import load_dotenv
 
 logger = logging.getLogger(__name__)
 
+
+def _streamlit_secret(name: str) -> str | None:
+    """Read a Streamlit secret without making Streamlit a required module."""
+
+    try:
+        import streamlit as st
+
+        value = st.secrets.get(name)
+        return value if isinstance(value, str) and value.strip() else None
+    except Exception:
+        return None
+
+
 SYSTEM_PROMPT = """You are a document question-answering assistant.
 Answer only from the supplied document context. Do not use outside knowledge,
 invent facts, or make unsupported assumptions. Handle conflicting context
@@ -87,7 +100,7 @@ def build_context(chunks: list[dict[str, Any]]) -> str:
 
 
 class LLMHandler:
-    """Generate answers using Ollama, OpenAI, or Anthropic-compatible APIs."""
+    """Generate answers using Ollama, Groq, OpenAI, or Anthropic APIs."""
 
     def __init__(
         self,
@@ -99,18 +112,25 @@ class LLMHandler:
     ) -> None:
         load_dotenv()
         self.provider = (provider or os.getenv("LLM_PROVIDER", "ollama")).strip().lower()
-        if self.provider not in {"ollama", "openai", "anthropic"}:
+        if self.provider not in {"ollama", "groq", "openai", "anthropic"}:
             raise LLMConfigurationError(
                 f"Unsupported LLM_PROVIDER '{self.provider}'. "
-                "Use ollama, openai, or anthropic."
+                "Use ollama, groq, openai, or anthropic."
             )
 
         default_models = {
             "ollama": "llama3.2",
+            "groq": "llama-3.3-70b-versatile",
             "openai": "gpt-4o-mini",
             "anthropic": "claude-3-5-haiku-latest",
         }
-        self.model = (model or os.getenv("LLM_MODEL") or default_models[self.provider]).strip()
+        provider_model = os.getenv("GROQ_MODEL") if self.provider == "groq" else None
+        self.model = (
+            model
+            or provider_model
+            or os.getenv("LLM_MODEL")
+            or default_models[self.provider]
+        ).strip()
         if timeout is None:
             try:
                 timeout = float(os.getenv("LLM_TIMEOUT_SECONDS", "300"))
@@ -126,12 +146,18 @@ class LLMHandler:
         if self.provider == "ollama":
             self.api_key = None
         else:
-            environment_key = (
-                "OPENAI_API_KEY" if self.provider == "openai" else "ANTHROPIC_API_KEY"
-            )
-            self.api_key = (
-                api_key if api_key is not None else os.getenv(environment_key)
-            )
+            environment_keys = {
+                "groq": "GROQ_API_KEY",
+                "openai": "OPENAI_API_KEY",
+                "anthropic": "ANTHROPIC_API_KEY",
+            }
+            environment_key = environment_keys[self.provider]
+            if api_key is not None:
+                self.api_key = api_key
+            elif self.provider == "groq":
+                self.api_key = _streamlit_secret(environment_key) or os.getenv(environment_key)
+            else:
+                self.api_key = os.getenv(environment_key)
             if not self.api_key:
                 raise LLMConfigurationError(
                     f"{environment_key} is required for provider '{self.provider}'"
@@ -233,6 +259,19 @@ class LLMHandler:
                 },
             )
 
+        if self.provider == "groq":
+            return self._request(
+                "https://api.groq.com/openai/v1/chat/completions",
+                {"Authorization": f"Bearer {self.api_key}"},
+                {
+                    "model": self.model,
+                    "messages": [
+                        {"role": "system", "content": SYSTEM_PROMPT},
+                        {"role": "user", "content": prompt},
+                    ],
+                },
+            )
+
         if self.provider == "openai":
             base_url = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
             return self._request(
@@ -279,18 +318,22 @@ class LLMHandler:
                     "Ollama returned a malformed response without message content."
                 )
             answer = message.get("content")
-        elif self.provider == "openai":
+        elif self.provider in {"groq", "openai"}:
             choices = response.get("choices")
             if not isinstance(choices, list) or not choices:
                 raise LLMResponseError(
-                    "OpenAI returned a malformed response without choices."
+                    f"{self.provider.title()} returned a malformed response without choices."
                 )
             choice = choices[0]
             if not isinstance(choice, dict):
-                raise LLMResponseError("OpenAI returned a malformed choice.")
+                raise LLMResponseError(
+                    f"{self.provider.title()} returned a malformed choice."
+                )
             message = choice.get("message")
             if not isinstance(message, dict):
-                raise LLMResponseError("OpenAI returned a malformed message.")
+                raise LLMResponseError(
+                    f"{self.provider.title()} returned a malformed message."
+                )
             answer = message.get("content")
         else:
             content = response.get("content", [])

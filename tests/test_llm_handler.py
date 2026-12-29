@@ -1,5 +1,6 @@
 import pytest
 
+import src.llm_handler as llm_handler_module
 from src.llm_handler import (
     LLMAuthenticationError,
     LLMConfigurationError,
@@ -102,6 +103,106 @@ def test_missing_openai_key(monkeypatch) -> None:
 
     with pytest.raises(LLMConfigurationError, match="OPENAI_API_KEY"):
         LLMHandler(provider="openai")
+
+
+def test_groq_success_uses_expected_url_payload_and_key(monkeypatch) -> None:
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    captured = {}
+
+    def request(url, headers, payload, timeout):
+        captured.update({
+            "url": url,
+            "headers": headers,
+            "payload": payload,
+            "timeout": timeout,
+        })
+        return {
+            "choices": [
+                {"message": {"content": "Groq grounded answer."}}
+            ]
+        }
+
+    handler = LLMHandler(
+        provider="groq",
+        model="llama-test",
+        api_key="test-groq-key",
+        timeout=45,
+        request_callable=request,
+    )
+    result = handler.generate_answer("Question?", chunks())
+
+    assert result["answer"] == "Groq grounded answer."
+    assert result["provider"] == "groq"
+    assert captured["url"] == "https://api.groq.com/openai/v1/chat/completions"
+    assert captured["headers"]["Authorization"] == "Bearer test-groq-key"
+    assert captured["payload"]["model"] == "llama-test"
+    assert captured["payload"]["messages"][0]["content"]
+    assert captured["timeout"] == 45
+
+
+def test_groq_defaults_and_missing_api_key(monkeypatch) -> None:
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    monkeypatch.delenv("GROQ_MODEL", raising=False)
+    monkeypatch.delenv("LLM_MODEL", raising=False)
+    monkeypatch.setattr(llm_handler_module, "_streamlit_secret", lambda name: None)
+
+    handler = LLMHandler(provider="groq", api_key="test-groq-key")
+
+    assert handler.model == "llama-3.3-70b-versatile"
+
+    with pytest.raises(LLMConfigurationError, match="GROQ_API_KEY"):
+        LLMHandler(provider="groq", api_key=None)
+
+
+def test_groq_model_is_configurable(monkeypatch) -> None:
+    monkeypatch.setenv("GROQ_MODEL", "custom-groq-model")
+
+    handler = LLMHandler(provider="groq", api_key="test-groq-key")
+
+    assert handler.model == "custom-groq-model"
+
+
+def test_groq_timeout_error() -> None:
+    handler = LLMHandler(
+        provider="groq",
+        api_key="test-groq-key",
+        request_callable=lambda *args, **kwargs: (_ for _ in ()).throw(
+            TimeoutError("late")
+        ),
+    )
+
+    with pytest.raises(LLMTimeoutError):
+        handler.generate_answer("Question?", chunks())
+
+
+def test_groq_http_error() -> None:
+    import io
+    import urllib.error
+    from unittest.mock import patch
+
+    handler = LLMHandler(provider="groq", api_key="test-groq-key")
+    http_error = urllib.error.HTTPError(
+        "https://api.groq.com/openai/v1/chat/completions",
+        500,
+        "error",
+        {},
+        io.BytesIO(b'{"error":"provider unavailable"}'),
+    )
+
+    with patch("urllib.request.urlopen", side_effect=http_error):
+        with pytest.raises(LLMResponseError, match="HTTP 500"):
+            handler.generate_answer("Question?", chunks())
+
+
+def test_groq_malformed_response() -> None:
+    handler = LLMHandler(
+        provider="groq",
+        api_key="test-groq-key",
+        request_callable=lambda *args, **kwargs: {"choices": "invalid"},
+    )
+
+    with pytest.raises(LLMResponseError, match="malformed response"):
+        handler.generate_answer("Question?", chunks())
 
 
 @pytest.mark.parametrize(

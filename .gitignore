@@ -8,6 +8,11 @@ __pycache__/
 .coverage
 htmlcov/
 
+# Local environment configuration
+.env
+.env.*
+!.env.example
+
 # Streamlit and local application data
 .streamlit/secrets.toml
 chroma_db/
