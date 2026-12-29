@@ -157,11 +157,12 @@ client; no hosted-provider SDK is required. `python-dotenv` loads local `.env` c
 Supported environment variables include:
 
 - `LLM_PROVIDER`: `ollama` (default), `openai`, or `anthropic`
-- `LLM_MODEL`: provider model name
+- `LLM_MODEL`: provider model name; Ollama defaults to `llama3.2`
 - `OPENAI_API_KEY`: required for OpenAI
 - `ANTHROPIC_API_KEY`: required for Anthropic
 - `OLLAMA_BASE_URL`: local Ollama URL
-- `LLM_TIMEOUT_SECONDS`: optional request timeout
+- `OLLAMA_NUM_PREDICT`: maximum Ollama response tokens (default `1024`)
+- `LLM_TIMEOUT_SECONDS`: optional provider request timeout (default `300`)
 
 Copy `.env.example` to `.env` and set values locally. `.env` is Git-ignored. Never commit real
 keys. Ollama can run locally without an API key; OpenAI and Anthropic require provider
@@ -180,6 +181,51 @@ from src.llm_handler import LLMHandler
 handler = LLMHandler()
 result = handler.generate_answer(question, retrieved_chunks)
 ```
+
+### Ollama setup and local model verification
+
+Install Ollama for Windows from the official Ollama installer, then open PowerShell and
+start the local service:
+
+```powershell
+ollama serve
+```
+
+In a second PowerShell window, verify the installed models:
+
+```powershell
+ollama list
+ollama pull llama3.2
+ollama run llama3.2
+```
+
+If `ollama list` already shows `llama3.2`, no pull is needed. The application selects
+`llama3.2` automatically when `LLM_PROVIDER=ollama` and `LLM_MODEL` is unset.
+
+Copy `.env.example` to `.env` and use:
+
+```dotenv
+LLM_PROVIDER=ollama
+LLM_MODEL=llama3.2
+OLLAMA_BASE_URL=http://localhost:11434
+LLM_TIMEOUT_SECONDS=300
+OLLAMA_NUM_PREDICT=1024
+```
+
+Run the Streamlit application from the project directory:
+
+```powershell
+cd "D:\AgenticX – Document Q&A"
+.\.venv\Scripts\Activate.ps1
+python -m streamlit run app.py
+```
+
+If a request times out, confirm Ollama is running and the model is listed, then retry with
+a larger `LLM_TIMEOUT_SECONDS` if the machine is slow. Do not set the timeout lower than
+the time required for local generation. Ollama connection failures should be fixed by
+starting `ollama serve`; missing-model failures should be fixed with
+`ollama pull llama3.2`. Check Ollama itself with `ollama run llama3.2` before debugging
+the application.
 
 ## Semantic retrieval
 
@@ -314,6 +360,8 @@ python -m pip install -r requirements.txt
 | `OPENAI_API_KEY` | OpenAI credential; required only for OpenAI |
 | `ANTHROPIC_API_KEY` | Anthropic credential; required only for Anthropic |
 | `OLLAMA_BASE_URL` | Local Ollama server URL |
+| `OLLAMA_NUM_PREDICT` | Maximum Ollama response tokens |
+| `LLM_TIMEOUT_SECONDS` | Provider request timeout in seconds |
 | `EMBEDDING_MODEL` | Sentence Transformers model name |
 | `CHUNK_SIZE` | Target text chunk size |
 | `CHUNK_OVERLAP` | Overlap between adjacent chunks |

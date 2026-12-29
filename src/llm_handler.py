@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 import socket
 import urllib.error
@@ -11,6 +12,8 @@ from typing import Any, Callable
 
 from dotenv import load_dotenv
 
+
+logger = logging.getLogger(__name__)
 
 SYSTEM_PROMPT = """You are a document question-answering assistant.
 Answer only from the supplied document context. Do not use outside knowledge,
@@ -110,7 +113,7 @@ class LLMHandler:
         self.model = (model or os.getenv("LLM_MODEL") or default_models[self.provider]).strip()
         if timeout is None:
             try:
-                timeout = float(os.getenv("LLM_TIMEOUT_SECONDS", "30"))
+                timeout = float(os.getenv("LLM_TIMEOUT_SECONDS", "300"))
             except (TypeError, ValueError) as exc:
                 raise LLMConfigurationError(
                     "LLM_TIMEOUT_SECONDS must be a positive number"
@@ -135,20 +138,38 @@ class LLMHandler:
                 )
 
     def _request(self, url: str, headers: dict[str, str], payload: dict[str, Any]) -> dict[str, Any]:
-        if self.request_callable is not None:
-            return self.request_callable(url, headers, payload, timeout=self.timeout)
-
-        request = urllib.request.Request(
-            url,
-            data=json.dumps(payload).encode("utf-8"),
-            headers={**headers, "Content-Type": "application/json"},
-            method="POST",
-        )
         try:
+            if self.request_callable is not None:
+                response = self.request_callable(
+                    url,
+                    headers,
+                    payload,
+                    timeout=self.timeout,
+                )
+                if not isinstance(response, dict):
+                    raise LLMResponseError("LLM provider returned a malformed response.")
+                return response
+
+            request = urllib.request.Request(
+                url,
+                data=json.dumps(payload).encode("utf-8"),
+                headers={**headers, "Content-Type": "application/json"},
+                method="POST",
+            )
             with urllib.request.urlopen(request, timeout=self.timeout) as response:
-                return json.loads(response.read().decode("utf-8"))
+                try:
+                    return json.loads(response.read().decode("utf-8"))
+                except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                    raise LLMResponseError(
+                        "LLM provider returned invalid JSON."
+                    ) from exc
         except urllib.error.HTTPError as exc:
             detail = exc.read().decode("utf-8", errors="replace")
+            if self.provider == "ollama" and exc.code == 404:
+                raise LLMResponseError(
+                    f"Ollama model '{self.model}' was not found. "
+                    f"Run 'ollama pull {self.model}' and verify it with 'ollama list'."
+                ) from exc
             if exc.code in (401, 403):
                 raise LLMAuthenticationError("LLM provider authentication failed.") from exc
             if exc.code == 429:
@@ -156,16 +177,48 @@ class LLMHandler:
             raise LLMResponseError(
                 f"LLM provider returned HTTP {exc.code}: {detail[:300]}"
             ) from exc
-        except (TimeoutError, socket.timeout, urllib.error.URLError) as exc:
-            if isinstance(exc, urllib.error.URLError) and isinstance(exc.reason, (TimeoutError, socket.timeout)):
-                raise LLMTimeoutError("LLM provider request timed out.") from exc
-            if isinstance(exc, (TimeoutError, socket.timeout)):
-                raise LLMTimeoutError("LLM provider request timed out.") from exc
+        except LLMError:
+            raise
+        except (TimeoutError, socket.timeout) as exc:
+            logger.warning(
+                "LLM provider request timed out after %.1f seconds at %s",
+                self.timeout,
+                url,
+            )
+            raise LLMTimeoutError(
+                f"LLM provider request timed out after {int(self.timeout)} seconds."
+            ) from exc
+        except urllib.error.URLError as exc:
+            if isinstance(exc.reason, (TimeoutError, socket.timeout)):
+                logger.warning(
+                    "LLM provider request timed out after %.1f seconds at %s",
+                    self.timeout,
+                    url,
+                )
+                raise LLMTimeoutError(
+                    f"LLM provider request timed out after {int(self.timeout)} seconds."
+                ) from exc
+            if self.provider == "ollama":
+                raise LLMConnectionError(
+                    f"Could not connect to Ollama at {url}. "
+                    "Start Ollama from PowerShell with 'ollama serve', "
+                    "then verify 'ollama list'."
+                ) from exc
             raise LLMConnectionError("Could not connect to the LLM provider.") from exc
 
     def _provider_request(self, prompt: str) -> dict[str, Any]:
         if self.provider == "ollama":
             base_url = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/")
+            try:
+                num_predict = int(os.getenv("OLLAMA_NUM_PREDICT", "1024"))
+            except (TypeError, ValueError) as exc:
+                raise LLMConfigurationError(
+                    "OLLAMA_NUM_PREDICT must be a positive integer"
+                ) from exc
+            if num_predict <= 0:
+                raise LLMConfigurationError(
+                    "OLLAMA_NUM_PREDICT must be a positive integer"
+                )
             return self._request(
                 f"{base_url}/api/chat",
                 {},
@@ -176,6 +229,7 @@ class LLMHandler:
                         {"role": "user", "content": prompt},
                     ],
                     "stream": False,
+                    "options": {"num_predict": num_predict},
                 },
             )
 
@@ -215,12 +269,35 @@ class LLMHandler:
         )
 
     def _extract_answer(self, response: dict[str, Any]) -> str:
+        if not isinstance(response, dict):
+            raise LLMResponseError("LLM provider returned a malformed response.")
+
         if self.provider == "ollama":
-            answer = response.get("message", {}).get("content")
+            message = response.get("message")
+            if not isinstance(message, dict):
+                raise LLMResponseError(
+                    "Ollama returned a malformed response without message content."
+                )
+            answer = message.get("content")
         elif self.provider == "openai":
-            answer = response.get("choices", [{}])[0].get("message", {}).get("content")
+            choices = response.get("choices")
+            if not isinstance(choices, list) or not choices:
+                raise LLMResponseError(
+                    "OpenAI returned a malformed response without choices."
+                )
+            choice = choices[0]
+            if not isinstance(choice, dict):
+                raise LLMResponseError("OpenAI returned a malformed choice.")
+            message = choice.get("message")
+            if not isinstance(message, dict):
+                raise LLMResponseError("OpenAI returned a malformed message.")
+            answer = message.get("content")
         else:
             content = response.get("content", [])
+            if not isinstance(content, list):
+                raise LLMResponseError(
+                    "Anthropic returned a malformed response without content."
+                )
             answer = "\n".join(
                 item.get("text", "")
                 for item in content

@@ -1,12 +1,15 @@
 import hashlib
 import html
-import os
+import logging
 import math
+import os
 
 import streamlit as st
 
 from src.rag_pipeline import RAGPipeline, RAGPipelineError
 
+
+logger = logging.getLogger(__name__)
 
 st.set_page_config(
     page_title="AgenticX | Document Q&A",
@@ -717,6 +720,10 @@ if submitted_question:
                     st.session_state.answer = result["answer"]
                     st.session_state.citations = result["citations"]
                 except Exception as exc:
+                    logger.exception(
+                        "Document answer generation failed for question %r",
+                        question,
+                    )
                     st.session_state.answer = None
                     st.session_state.citations = []
                     st.session_state.answer_error = f"Answer generation failed: {exc}"
